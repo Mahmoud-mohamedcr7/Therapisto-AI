@@ -1,3 +1,134 @@
+# Miora AI Backend - Graduation Project
+
+## Latest Integration Update
+
+Therapisto is integrated with the Miora React frontend
+as the AI backend for our graduation project.
+
+### Current Features
+
+- React frontend integration with FastAPI.
+- Arabic and English conversational support.
+- RAG using scientific literature from PubMed Central.
+- Local embeddings using Ollama EmbeddingGemma.
+- Qdrant Cloud vector database.
+- Gemini LLM with fallback models.
+- Tavily web search.
+- Persistent conversation memory.
+- Improved multi-turn crisis handling.
+- New chat and session isolation.
+- Bearer token authentication.
+
+## Quick Start (Windows)
+
+### 1. Requirements
+
+- Python 3.12
+- uv
+- Ollama
+- Node.js and npm
+- Internet connection
+- Valid API credentials
+
+### 2. AI Backend Setup
+
+```powershell
+git clone https://github.com/Mahmoud-mohamedcr7/Therapisto-AI.git
+cd Therapisto-AI
+uv sync
+Copy-Item .env.example .env
+ollama pull embeddinggemma
+```
+
+Edit `.env` and configure your API credentials.
+
+The existing knowledge base contains 970 migrated vectors
+in the `Therapisto_ollama_embeddinggemma` Qdrant collection.
+
+Authorized access to this collection is required.
+Do not rerun ingestion or migration when using
+the existing populated collection.
+
+### 3. Start Ollama
+
+```powershell
+ollama serve
+```
+
+### 4. Start the AI Backend
+
+Open another terminal in the AI backend directory:
+
+```powershell
+uv run uvicorn APP.main:app --port 8000
+```
+
+API endpoints:
+
+- Health: http://localhost:8000/health
+- Swagger: http://localhost:8000/docs
+- Chat: http://localhost:8000/chat
+
+### 5. Start the React Frontend
+
+Frontend repository:
+https://github.com/ashraf448/miora
+
+Integration branch: `ai-integration`
+
+```powershell
+git clone -b ai-integration https://github.com/ashraf448/miora.git
+cd miora
+npm ci
+```
+
+Create a `.env.local` file containing:
+
+```dotenv
+API_TOKEN=your_api_token
+```
+
+The API token must match the backend `.env` token.
+
+Start the frontend:
+
+```powershell
+npm run dev
+```
+
+Open http://localhost:5173
+
+The Vite development proxy connects the React frontend
+to the local AI backend on port 8000.
+
+## Security and Limitations
+
+- Never commit real API keys or tokens.
+- Never commit conversation databases.
+- The current integration is intended for local demonstration.
+- The Vite development proxy is not a production deployment.
+- This project is an academic prototype, not a clinically
+  validated mental health system.
+
+## Credits
+
+This project is based on the original Therapisto team project:
+https://github.com/AyatKhaled2004/Therapisto
+
+Original project contributions and licensing are retained.
+The integration snapshot excludes the old Git history
+to avoid redistributing historical conversation databases.
+
+---
+
+## Original Project Documentation
+
+The documentation below is retained for reference.
+Some original setup instructions and architecture details
+have been superseded by the integration update above.
+
+---
+
 # 🧠 Therapisto
 
 **An evidence-grounded mental health education assistant.**
