@@ -6,6 +6,8 @@ import uuid
 import logging
 
 from ollama import Client
+from google import genai
+from google.genai import types
 
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
@@ -76,11 +78,22 @@ model_slug = re.sub(
     OLLAMA_EMBED_MODEL
 )
 
-COLLECTION_NAME = os.getenv(
-    "QDRANT_OLLAMA_COLLECTION",
-    f"{settings.qdrant_collection}_ollama_{model_slug}"
+USE_GEMINI = settings.llm_provider.strip().lower() == "gemini"
+
+COLLECTION_NAME = (
+    settings.qdrant_collection
+    if USE_GEMINI
+    else os.getenv(
+        "QDRANT_OLLAMA_COLLECTION",
+        f"{settings.qdrant_collection}_ollama_{model_slug}"
+    )
 )
 
+EMBEDDING_MODEL = (
+    settings.gemini_embed_model
+    if USE_GEMINI
+    else OLLAMA_EMBED_MODEL
+)
 
 # =====================================================
 # 3. Initialize Clients
@@ -239,6 +252,34 @@ def embed_texts(
 
     if not texts:
         return []
+
+    if USE_GEMINI:
+        client = genai.Client(
+            api_key=settings.google_api_key
+        )
+
+        vectors = []
+
+        for text in texts:
+            response = _with_retry(
+                lambda: client.models.embed_content(
+                    model=settings.gemini_embed_model,
+                    contents=text,
+                    config=types.EmbedContentConfig(
+                        output_dimensionality=768
+                    ),
+                ),
+                "Gemini embedding"
+            )
+
+            vector = response.embeddings[0].values
+
+            if len(vector) != 768:
+                raise ValueError("Invalid embedding dimensions")
+
+            vectors.append(list(vector))
+
+        return vectors
 
     if not OLLAMA_EMBED_MODEL:
         raise ValueError(
@@ -507,7 +548,33 @@ def store_items(items: list[dict]) -> int:
         if item["id"] not in done
     ]
 
-    if not todo:
+    if USE_GEMINI:
+        client = genai.Client(
+            api_key=settings.google_api_key
+        )
+
+    vectors = []
+
+    for text in texts:
+            response = _with_retry(
+                lambda: client.models.embed_content(
+                    model=settings.gemini_embed_model,
+                    contents=text,
+                    config=types.EmbedContentConfig(
+                        output_dimensionality=768
+                    ),
+                ),
+                "Gemini embedding"
+            )
+
+            vector = response.embeddings[0].values
+
+    if len(vector) != 768:
+        raise ValueError("Invalid embedding dimensions")
+
+        vectors.append(list(vector))
+
+        return vectors
 
         logger.info(
             "All chunks already exist. Skipping."
@@ -562,7 +629,7 @@ def store_items(items: list[dict]) -> int:
 
                 "text": item["text"],
 
-                "embedding_model": OLLAMA_EMBED_MODEL,
+                "embedding_model": EMBEDDING_MODEL,
             }
 
             points.append(
