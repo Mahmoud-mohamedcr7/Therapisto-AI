@@ -62,7 +62,7 @@ TRUSTED_DOMAINS = [
 # =====================================================
 
 SYSTEM = """
-You are Therapisto, a mental health education
+You are Miora, a mental health education
 and supportive information assistant.
 
 You are NOT a licensed therapist, psychiatrist,
@@ -701,12 +701,12 @@ DIRECT_RESPONSES = {
 
     "greeting": {
         "ar": (
-            "أهلًا بيك! أنا Therapisto، مساعد للتوعية بالصحة النفسية. "
+            "أهلًا بيك! أنا Miora، مساعد للتوعية بالصحة النفسية. "
             "تقدر/ي تسألني عن القلق أو الاكتئاب أو التوتر أو النوم أو العلاج النفسي. "
             "تحب/ي نبدأ بإيه؟"
         ),
         "en": (
-            "Hi! I'm Therapisto, a mental health education assistant. "
+            "Hi! I'm Miora, a mental health education assistant. "
             "You can ask me about anxiety, depression, stress, sleep, or psychotherapy. "
             "What would you like to talk about?"
         ),
