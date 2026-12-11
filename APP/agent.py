@@ -1243,7 +1243,7 @@ builder.add_edge("answer", END)
 # 13. SQLite persistent conversation memory
 # =====================================================
 
-conn = sqlite3.connect("medical_memory.db", check_same_thread=False)
+conn = sqlite3.connect(__import__("tempfile").gettempdir() + "/medical_memory.db", check_same_thread=False)
 
 memory = SqliteSaver(conn)
 memory.setup()
